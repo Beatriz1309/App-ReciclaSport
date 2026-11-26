@@ -1,7 +1,8 @@
-import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Colors } from '@/constants/colors';
+import { usuarioService } from '@/services/usuariosService';
 
 interface Props {
   corIcone?: string;
@@ -18,7 +19,10 @@ export function BotaoSair({
       {
         text: 'Sair',
         style: 'destructive',
-        onPress: () => router.replace('/login'),
+        onPress: async () => {
+          await usuarioService.limparUsuarioAtual();
+          router.replace('/login');
+        },
       },
     ]);
   };

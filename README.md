@@ -1,56 +1,64 @@
-# Welcome to your Expo app 👋
+# ReciclaSpot
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo móvel desenvolvido em **React Native + Expo** para conectar cidadãos, voluntários e fiscais aos ecopontos oficiais do consórcio municipal.
 
-## Get started
+## Funcionalidades
 
-1. Install dependencies
+- **Listagem dinâmica de Ecopontos (`GET /ecopontos`)**: busca por nome/endereço/bairro e filtro por categoria de resíduo (`?material=...`).
+- **Detalhes do Ponto de Coleta (`GET /ecopontos/:id`)**: endereço, horário de funcionamento, contato, materiais aceitos e rota direta no Google Maps.
+- **Cadastro de Cidadãos e Voluntários (`POST /usuarios`)**: validação de formulário e envio em tempo real para a API REST.
+- **Resiliência de Rede**: timeout de 8 segundos via Axios + `AbortController`, Pull-to-Refresh (`RefreshControl`) e tela de erro amigável com opção **"Tentar Novamente"**.
+- **Modo Offline e Recursos Nativos**: favoritos persistidos em `AsyncStorage`, geolocalização com `expo-location` e registro fotográfico de descartes com `expo-image-picker`.
 
+## Arquitetura do Projeto
+
+```text
+src/
+├── app/            # Rotas do Expo Router (_layout, tabs, detalhes/[id], cadastro, login)
+├── components/     # Componentes reutilizáveis (EcopontoCard, ErroConexao, MaterialIcones, BotaoSair)
+├── constants/      # Cores, configurações da API, materiais e estilos compartilhados
+├── hooks/          # Custom hooks (useEcopontos, useLocation, useFavoritos)
+├── screens/        # Camada de telas desacoplada das rotas
+├── services/       # Cliente Axios (api.ts), serviços POO e armazenamento local
+├── types/          # Interfaces e tipos TypeScript
+└── utils/          # Funções puras (distância Haversine, horários, validações) e testes Jest
+```
+
+## Endpoints da API REST
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/ecopontos` | Lista os ecopontos (suporta filtro `?material=eletronico`) |
+| `GET` | `/ecopontos/:id` | Retorna os dados detalhados de um ecoponto |
+| `POST` | `/usuarios` | Cadastra um novo cidadão ou voluntário |
+
+Configure a URL do servidor definindo a variável de ambiente `EXPO_PUBLIC_API_URL` (padrão para emulador Android: `http://10.0.2.2:3000`).
+
+## Como Executar
+
+1. Instale as dependências:
    ```bash
    npm install
    ```
-
-2. Start the app
-
+2. Inicie o servidor de desenvolvimento Expo:
    ```bash
    npx expo start
    ```
+3. Execute os testes unitários e validação TypeScript:
+   ```bash
+   npm test
+   npx tsc --noEmit
+   ```
 
-In the output, you'll find options to open the app in a
+## Build Android (APK)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+O perfil `preview` em `eas.json` está configurado para gerar o pacote `.apk`:
 
 ```bash
-npm run reset-project
+npx eas-cli@latest build -p android --profile preview
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Capturas de Tela e Download do APK
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Capturas de tela**: *Adicione aqui as imagens das telas Home, Detalhes, Cadastro e Erro de Conexão.*
+- **Download do APK**: *Adicione aqui o link gerado pelo EAS Build após executar o comando acima.*

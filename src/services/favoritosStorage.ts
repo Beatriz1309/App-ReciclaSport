@@ -1,43 +1,36 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MOCK_PONTOS } from '@/services/mockPontos';
+import { STORAGE_KEYS } from '@/constants/api';
 import { PontoColeta } from '@/types';
 
-const FAVORITOS_KEY = '@reciclaspot:favoritos';
-
-// Reidrata a imagem original do mock para evitar erro de URL inválida após JSON.parse
-function restaurarImagemLocal(pontoSalvo: PontoColeta): PontoColeta {
-  const original = MOCK_PONTOS.find((m) => m.id === pontoSalvo.id);
-  return {
-    ...pontoSalvo,
-    imagemUri: original ? original.imagemUri : pontoSalvo.imagemUri,
-  };
-}
-
+/**
+ * Recupera os pontos de coleta favoritados salvos localmente no dispositivo.
+ */
 export async function getFavoritosOffline(): Promise<PontoColeta[]> {
   try {
-    const json = await AsyncStorage.getItem(FAVORITOS_KEY);
-    if (json !== null) {
-      const lista = JSON.parse(json) as PontoColeta[];
-      return lista.map(restaurarImagemLocal);
+    const json = await AsyncStorage.getItem(STORAGE_KEYS.FAVORITOS);
+    if (!json) {
+      return [];
     }
 
-    const iniciais = MOCK_PONTOS.filter((p) => p.favorito).map((p) => ({
-      ...p,
-      favorito: true,
-    }));
-    await AsyncStorage.setItem(FAVORITOS_KEY, JSON.stringify(iniciais));
-    return iniciais;
+    const parsed = JSON.parse(json);
+    return Array.isArray(parsed) ? (parsed as PontoColeta[]) : [];
   } catch (error) {
     console.error('Erro ao carregar favoritos offline:', error);
     return [];
   }
 }
 
+/**
+ * Verifica se um ponto de coleta está salvo nos favoritos offline.
+ */
 export async function isPontoFavorito(id: string): Promise<boolean> {
   const lista = await getFavoritosOffline();
   return lista.some((item) => item.id === id);
 }
 
+/**
+ * Alterna o estado de favorito de um ecoponto no armazenamento local.
+ */
 export async function toggleFavoritoOffline(ponto: PontoColeta): Promise<boolean> {
   try {
     const atuais = await getFavoritosOffline();
@@ -47,7 +40,7 @@ export async function toggleFavoritoOffline(ponto: PontoColeta): Promise<boolean
       ? atuais.filter((item) => item.id !== ponto.id)
       : [...atuais, { ...ponto, favorito: true }];
 
-    await AsyncStorage.setItem(FAVORITOS_KEY, JSON.stringify(atualizados));
+    await AsyncStorage.setItem(STORAGE_KEYS.FAVORITOS, JSON.stringify(atualizados));
     return !existe;
   } catch (error) {
     console.error('Erro ao salvar favorito offline:', error);

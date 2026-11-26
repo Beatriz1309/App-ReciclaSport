@@ -1,7 +1,7 @@
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MaterialIcones } from '@/components/MaterialIcones';
 import { Colors } from '@/constants/colors';
 import { PontoColeta } from '@/types';
-import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   item: PontoColeta;
@@ -9,28 +9,6 @@ interface Props {
 }
 
 export function EcopontoCard({ item, onPress }: Props) {
-  const renderMaterialIcons = () => {
-    return (
-      <View style={styles.iconsRow}>
-        {item.categoria.includes('Eletrônicos') && (
-          <Ionicons name="phone-portrait-outline" size={16} color="#222" />
-        )}
-        {item.categoria.includes('Recicláveis Gerais') && (
-          <Ionicons name="bulb-outline" size={16} color="#E6B83A" />
-        )}
-        {item.categoria.includes('Óleo Usado') && (
-          <Ionicons name="water" size={16} color="#D93025" />
-        )}
-        {item.categoria.includes('Pilhas/Baterias') && (
-          <Ionicons name="battery-charging" size={16} color="#28A745" />
-        )}
-        {item.categoria.includes('Medicamentos') && (
-          <Ionicons name="medkit" size={16} color="#2C62B5" />
-        )}
-      </View>
-    );
-  };
-
   return (
     <Pressable
       onPress={onPress}
@@ -60,7 +38,7 @@ export function EcopontoCard({ item, onPress }: Props) {
           {item.abertoAgora ? 'Aberto agora' : 'Fechado'}
         </Text>
 
-        {renderMaterialIcons()}
+        <MaterialIcones categorias={item.categoria} />
       </View>
     </Pressable>
   );
@@ -119,11 +97,5 @@ const styles = StyleSheet.create({
   status: {
     fontSize: 13,
     fontWeight: '600',
-  },
-  iconsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 2,
   },
 });

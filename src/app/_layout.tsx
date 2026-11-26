@@ -8,6 +8,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="login" />
+        <Stack.Screen name="cadastro" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="detalhes/[id]"
@@ -15,6 +16,7 @@ export default function RootLayout() {
             presentation: 'card',
           }}
         />
+        <Stack.Screen name="descartes-sqlite" />
       </Stack>
     </>
   );

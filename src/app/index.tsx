@@ -1,20 +1,21 @@
-import { Colors } from '@/constants/colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { SPLASH_DURATION_MS } from '@/constants/api';
+import { Colors } from '@/constants/colors';
 
 export default function SplashScreen() {
   useEffect(() => {
     const timer = setTimeout(() => {
-      router.replace('../login');
-    }, 2500);
+      router.replace('/login');
+    }, SPLASH_DURATION_MS);
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <Pressable style={styles.container} onPress={() => router.replace('../login')}>
+    <Pressable style={styles.container} onPress={() => router.replace('/login')}>
       <MaterialCommunityIcons name="recycle" size={160} color={Colors.primaryDark} />
       <Text style={styles.title}>ReciclaSpot</Text>
       <Text style={styles.subtitle}>Sua Rota para um Futuro{'\n'}Sustentável!</Text>
